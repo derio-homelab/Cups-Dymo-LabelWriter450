@@ -1,0 +1,20 @@
+fr_schema: 1
+branch: feat/label-designer-ux
+base: 951afacc0e5b33680ff476b19d4a8bb0bf508aa3
+heads:
+- 72a7f500f36e265ecabc282bf527b716eda77574
+formerly:
+  features:
+  - feat__label-designer-ux
+  - 2026-11-01-label-designer-ux
+  spec: 2026-11-01-label-designer-ux
+  plans:
+    label-designer-ux: 2026-11-01-label-designer-ux
+  runs:
+    label-designer-ux: 2026-11-01-feat-label-designer-ux
+  acceptance_merged: 05833d7319f7faef4b2dac00abf26e62089e0812
+  merge_records:
+  - base: 72a7f500f36e265ecabc282bf527b716eda77574
+    heads:
+    - 05833d7319f7faef4b2dac00abf26e62089e0812
+    merged: 05833d7319f7faef4b2dac00abf26e62089e0812
