@@ -1,0 +1,268 @@
+# Acceptance rows owned by one feature (spec 2026-11-04-repo-feature-settings R16).
+# The effective matrix is a fold over every fragment in this directory
+# (`fr acceptance status`); it is never stored. Write rows with
+# `fr acceptance add` / `set-status`, never by hand. Keep `rows:` before
+# `amendments:`.
+schema_version: 2
+feature: 2026-11-01-label-designer-ux
+repo: derio-homelab/Cups-Dymo-LabelWriter450
+rows:
+  - id: ldx-fonts
+    capability: label-fonts
+    acceptance: A label mixes text blocks in different curated font families, sizes,
+      bold/italic/underline, with multi-line text laid out line by line; unsupported
+      styles fall back to the nearest available one.
+    origin:
+    - spec:2026-11-01-label-designer-ux#R1
+    - spec:2026-11-01-label-designer-ux#R2
+    - spec:2026-11-01-label-designer-ux#R3
+    - spec:2026-11-01-label-designer-ux#R4
+    levels:
+      unit:
+      - Cups-Dymo-LabelWriter450:tests/test_fonts.py
+      - Cups-Dymo-LabelWriter450:tests/test_render.py
+      api:
+      - Cups-Dymo-LabelWriter450:tests/test_routes_render.py
+    status: ci
+    notes: backend covered by pytest (fonts, renderer, /fonts, /render)
+  - id: ldx-images
+    capability: label-images
+    acceptance: A label shows an uploaded PNG/JPEG/SVG or a built-in icon, positioned
+      and scaled, converted to pure black-and-white by threshold or dithering; oversize
+      or wrong-type uploads are refused and stored images survive restarts.
+    origin:
+    - spec:2026-11-01-label-designer-ux#R5
+    - spec:2026-11-01-label-designer-ux#R6
+    - spec:2026-11-01-label-designer-ux#R7
+    levels:
+      unit:
+      - Cups-Dymo-LabelWriter450:tests/test_images.py
+      - Cups-Dymo-LabelWriter450:tests/test_render.py
+      api:
+      - Cups-Dymo-LabelWriter450:tests/test_routes_render.py
+    status: ci
+    notes: upload, icons, mono conversion and renderer covered by pytest
+  - id: ldx-print-mono
+    capability: label-images
+    acceptance: Thresholded and dithered images print legibly on thermal paper and match
+      the preview.
+    origin:
+    - spec:2026-11-01-label-designer-ux#R7
+    levels: {}
+    status: walked
+    notes: 'Walked live by the operator on the real LabelWriter 450 (tengwar) during
+      run 2026-11-01-feat-label-designer-ux closeout, via the tester-gate script (Test
+      Plan step 5): uploaded photo (dither) + icon (threshold) printed legibly and matched
+      the preview. PR #3 gate:tester-passed.'
+    verify: live
+    walks:
+    - strategy: live
+      harness: claude-code
+      model: operator
+      outcome: pass
+      at: '2026-11-02T07:45:39+01:00'
+      evidence: Test Plan step 5 ran (journal test-plan-step-5 in docs/superpowers/journals/specs/2026-11-01-label-designer-ux.md);
+        operator judged legibility on paper
+  - id: ldx-live-preview
+    capability: label-preview
+    acceptance: The designer shows the server-rendered label inside a frame of the stock's
+      real shape with outline and rounded corners, updating as the user types or edits
+      on the label itself.
+    origin:
+    - spec:2026-11-01-label-designer-ux#R8
+    - spec:2026-11-01-label-designer-ux#R9
+    - spec:2026-11-01-label-designer-ux#R10
+    levels:
+      api:
+      - Cups-Dymo-LabelWriter450:tests/test_ui_assets.py
+      ui:
+      - Cups-Dymo-LabelWriter450:scripts/capture_visual.py
+    status: unwired
+    notes: 'Verified by scripts/capture_visual.py review_checks() (Playwright, local);
+      wiring it into CI is tracked in #7.'
+    visual:
+      states:
+      - empty label
+      - two text blocks of different sizes
+      - image block selected with corner handle
+      - overflowing block with error
+      - 30252 landscape frame
+      - 11354 portrait frame
+      interactions:
+      - type in a field and see the preview update
+      - click a text block and edit it in place
+      - drag a block to the label edge (limit)
+      - scale an image by its corner handle to the label width (limit)
+      - arrow-key nudge
+    issues:
+    - derio-homelab/Cups-Dymo-LabelWriter450#7
+  - id: ldx-orientation
+    capability: label-orientation
+    acceptance: A label can be portrait or landscape; the canvas swaps accordingly,
+      the print image is rotated to the stock's media, and the orientation is saved
+      and restored.
+    origin:
+    - spec:2026-11-01-label-designer-ux#R11
+    levels:
+      unit:
+      - Cups-Dymo-LabelWriter450:tests/test_printer_service.py
+      - Cups-Dymo-LabelWriter450:tests/test_document.py
+      - Cups-Dymo-LabelWriter450:tests/test_render.py
+    status: ci
+    notes: canvas, media rotation and CUPS options covered by pytest
+  - id: ldx-print-orientation
+    capability: label-orientation
+    acceptance: A label printed on 30252 Address and 11354 Multipurpose stock in either
+      orientation comes out matching its preview.
+    origin:
+    - spec:2026-11-01-label-designer-ux#R11
+    levels: {}
+    status: walked
+    notes: 'Walked live by the operator on the real LabelWriter 450 (tengwar) during
+      run 2026-11-01-feat-label-designer-ux closeout, via the tester-gate script (Test
+      Plan steps 2-4): 30252 geometry (on 99010 stock, same 28x89 mm) and 11354, both
+      orientations, prints matched previews. PR #3 gate:tester-passed.'
+    verify: live
+    walks:
+    - strategy: live
+      harness: claude-code
+      model: operator
+      outcome: pass
+      at: '2026-11-02T07:40:30+01:00'
+      evidence: Test Plan steps 2-4 ran (journal test-plan-step-2..4 in docs/superpowers/journals/specs/2026-11-01-label-designer-ux.md);
+        operator judged paper vs preview
+  - id: ldx-history-model
+    capability: label-history
+    acceptance: Saved labels carry timestamps, print count, stars and blocks; editing
+      keeps the id, Duplicate creates a new one, starred labels sort first, re-printing
+      bumps last-printed, and an old saved_labels.json migrates to centred text blocks.
+    origin:
+    - spec:2026-11-01-label-designer-ux#R12
+    - spec:2026-11-01-label-designer-ux#R13
+    - spec:2026-11-01-label-designer-ux#R14
+    - spec:2026-11-01-label-designer-ux#R15
+    - spec:2026-11-01-label-designer-ux#R16
+    levels:
+      unit:
+      - Cups-Dymo-LabelWriter450:tests/test_store.py
+      api:
+      - Cups-Dymo-LabelWriter450:tests/test_routes_labels.py
+      - Cups-Dymo-LabelWriter450:tests/test_web_app.py
+    status: ci
+    notes: store and /labels routes covered by pytest
+  - id: ldx-history-panel
+    capability: label-history
+    acceptance: A history panel lists saved labels with real thumbnails, search, sort,
+      a Starred-only filter, star toggle, Open, Duplicate, Re-print, per-label checkboxes,
+      select-all and bulk Delete.
+    origin:
+    - spec:2026-11-01-label-designer-ux#R17
+    levels:
+      api:
+      - Cups-Dymo-LabelWriter450:tests/test_ui_assets.py
+      ui:
+      - Cups-Dymo-LabelWriter450:scripts/capture_visual.py
+    status: unwired
+    notes: 'Verified by scripts/capture_visual.py review_checks() (Playwright, local);
+      wiring it into CI is tracked in #7.'
+    visual:
+      states:
+      - empty history
+      - collapsed panel
+      - list with starred and unstarred labels
+      - search with no matches
+      - starred-only filter on
+      - narrow 360px layout
+      interactions:
+      - collapse and expand
+      - open a label into the editor
+      - duplicate a label
+      - re-print from history
+      - toggle a star and see it move to the top
+      - select-all then delete
+      - multi-select delete
+    issues:
+    - derio-homelab/Cups-Dymo-LabelWriter450#7
+  - id: ldx-label-name
+    capability: label-history
+    acceptance: A saved label can be named and renamed in the editor; an unnamed label
+      takes its first text line as its name.
+    origin:
+    - spec:2026-11-01-label-designer-ux#R25
+    levels:
+      unit:
+      - Cups-Dymo-LabelWriter450:tests/test_store.py
+      api:
+      - Cups-Dymo-LabelWriter450:tests/test_routes_labels.py
+      ui:
+      - Cups-Dymo-LabelWriter450:scripts/capture_visual.py
+    status: ci
+    notes: default name and rename covered by pytest; the editor field is exercised
+      by the Playwright capture
+  - id: ldx-ux
+    capability: label-ux
+    acceptance: Ctrl/Cmd+Enter prints, Ctrl/Cmd+P previews, a printer status badge and
+      toasts give feedback, overflow is flagged or shrunk to fit, the page works at
+      360px and in dark mode, has a copies stepper and remembers the last stock, font
+      and orientation.
+    origin:
+    - spec:2026-11-01-label-designer-ux#R18
+    - spec:2026-11-01-label-designer-ux#R19
+    - spec:2026-11-01-label-designer-ux#R20
+    levels:
+      api:
+      - Cups-Dymo-LabelWriter450:tests/test_ui_assets.py
+      ui:
+      - Cups-Dymo-LabelWriter450:scripts/capture_visual.py
+    status: unwired
+    notes: 'Verified by scripts/capture_visual.py review_checks() (Playwright, local);
+      wiring it into CI is tracked in #7.'
+    visual:
+      states:
+      - light mode
+      - dark mode
+      - 360px phone width
+      - printer status badge (ok and error)
+      - success toast
+      - failure toast
+      interactions:
+      - Ctrl/Cmd+Enter prints
+      - Ctrl/Cmd+P re-renders without the browser print dialog
+      - copies stepper at 1 and 99 (limits)
+      - reload restores last stock, font and orientation
+    issues:
+    - derio-homelab/Cups-Dymo-LabelWriter450#7
+  - id: ldx-single-ui
+    capability: label-ux
+    acceptance: 'Only one web UI ships: the legacy web_app/ copy is gone.'
+    origin:
+    - spec:2026-11-01-label-designer-ux#R21
+    levels:
+      unit:
+      - Cups-Dymo-LabelWriter450:tests/test_ui_assets.py
+    status: ci
+    notes: ''
+  - id: ldx-image-build
+    capability: runtime
+    acceptance: The Docker image installs the curated fonts and the SVG rasterizer and
+      builds green in CI, and CI runs the test suite on every push.
+    origin:
+    - spec:2026-11-01-label-designer-ux#R22
+    - spec:2026-11-01-label-designer-ux#R23
+    levels:
+      int:
+      - Cups-Dymo-LabelWriter450:.github/workflows/Tests.yaml
+      - Cups-Dymo-LabelWriter450:.github/workflows/Build.yaml
+    status: ci
+    notes: Tests workflow runs pytest on every push; Build workflow builds the image
+  - id: ldx-acceptance-doc
+    capability: docs
+    acceptance: Acceptance_Tests.md describes fonts, images, preview, orientation, history,
+      stars and general UX scenarios.
+    origin:
+    - spec:2026-11-01-label-designer-ux#R24
+    levels:
+      unit:
+      - Cups-Dymo-LabelWriter450:Acceptance_Tests.md
+    status: ci
+    notes: ''
