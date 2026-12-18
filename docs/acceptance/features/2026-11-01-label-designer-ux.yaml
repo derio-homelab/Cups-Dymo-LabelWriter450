@@ -1,37 +1,11 @@
-# Acceptance matrix — the registry of business-level acceptance tests and
-# where each is verified. Rendered by `fr acceptance report`; gated in CI by
-# .github/workflows/acceptance-report.yml (`fr acceptance check`).
-#
-# Row schema:
-#   id:         kebab-case, stable
-#   capability: grouping (tables render in first-seen order)
-#   acceptance: the business-level statement
-#   origin:     list of "repo:path[#anchor]" refs (spec §, design doc)
-#   levels:     unit/api/int/ui → list of "repo:path[#test_name]" test refs
-#               (a .py fragment names a test, pytest-style: #TestX::test_y —
-#               never a #L<n> line, which rots as code moves; gh#531)
-#               ([] = level does not verify this row)
-#   status:     ci | scheduled | unwired | walk-owed | walked | manual
-#               | not-implemented | failing
-#     ci               automated on every PR — cannot drift silently
-#     scheduled        automated on cron/path triggers
-#     unwired          a test exists but does not run in CI → debt, CI warning
-#     walk-owed        a live or post-merge walk is owed → debt, CI warning
-#     walked           proven live, dated by its latest passing walk
-#     manual           a process that is never automatable
-#     not-implemented  no test or surface exists yet → debt, CI warning
-#     failing          known red → `fr acceptance check` exits 2, CI FAILS
-#   notes:      evidence detail, drift context
-#
-# Rule: .claude/rules/acceptance-matrix.md — update rows in the SAME PR that
-# changes a Test Plan, adds tests, ships a surface, or touches CI.
-# Add rows with `fr acceptance add` (schema-validated). It inserts a row after
-# the last row of the same capability, and appends to the end of this file only
-# for a new capability — so keep `rows:` as the LAST top-level key.
-
-schema_version: 5
-org: derio-homelab
-repo: Cups-Dymo-LabelWriter450
+# Acceptance rows owned by one feature (spec 2026-11-04-repo-feature-settings R16).
+# The effective matrix is a fold over every fragment in this directory
+# (`fr acceptance status`); it is never stored. Write rows with
+# `fr acceptance add` / `set-status`, never by hand. Keep `rows:` before
+# `amendments:`.
+schema_version: 2
+feature: 2026-11-01-label-designer-ux
+repo: derio-homelab/Cups-Dymo-LabelWriter450
 rows:
   - id: ldx-fonts
     capability: label-fonts
@@ -39,10 +13,10 @@ rows:
       bold/italic/underline, with multi-line text laid out line by line; unsupported
       styles fall back to the nearest available one.
     origin:
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R1
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R2
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R3
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R4
+    - spec:2026-11-01-label-designer-ux#R1
+    - spec:2026-11-01-label-designer-ux#R2
+    - spec:2026-11-01-label-designer-ux#R3
+    - spec:2026-11-01-label-designer-ux#R4
     levels:
       unit:
       - Cups-Dymo-LabelWriter450:tests/test_fonts.py
@@ -57,9 +31,9 @@ rows:
       and scaled, converted to pure black-and-white by threshold or dithering; oversize
       or wrong-type uploads are refused and stored images survive restarts.
     origin:
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R5
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R6
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R7
+    - spec:2026-11-01-label-designer-ux#R5
+    - spec:2026-11-01-label-designer-ux#R6
+    - spec:2026-11-01-label-designer-ux#R7
     levels:
       unit:
       - Cups-Dymo-LabelWriter450:tests/test_images.py
@@ -73,7 +47,7 @@ rows:
     acceptance: Thresholded and dithered images print legibly on thermal paper and match
       the preview.
     origin:
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R7
+    - spec:2026-11-01-label-designer-ux#R7
     levels: {}
     status: walked
     notes: 'Walked live by the operator on the real LabelWriter 450 (tengwar) during
@@ -95,9 +69,9 @@ rows:
       real shape with outline and rounded corners, updating as the user types or edits
       on the label itself.
     origin:
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R8
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R9
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R10
+    - spec:2026-11-01-label-designer-ux#R8
+    - spec:2026-11-01-label-designer-ux#R9
+    - spec:2026-11-01-label-designer-ux#R10
     levels:
       api:
       - Cups-Dymo-LabelWriter450:tests/test_ui_assets.py
@@ -128,7 +102,7 @@ rows:
       the print image is rotated to the stock's media, and the orientation is saved
       and restored.
     origin:
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R11
+    - spec:2026-11-01-label-designer-ux#R11
     levels:
       unit:
       - Cups-Dymo-LabelWriter450:tests/test_printer_service.py
@@ -141,7 +115,7 @@ rows:
     acceptance: A label printed on 30252 Address and 11354 Multipurpose stock in either
       orientation comes out matching its preview.
     origin:
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R11
+    - spec:2026-11-01-label-designer-ux#R11
     levels: {}
     status: walked
     notes: 'Walked live by the operator on the real LabelWriter 450 (tengwar) during
@@ -163,11 +137,11 @@ rows:
       keeps the id, Duplicate creates a new one, starred labels sort first, re-printing
       bumps last-printed, and an old saved_labels.json migrates to centred text blocks.
     origin:
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R12
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R13
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R14
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R15
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R16
+    - spec:2026-11-01-label-designer-ux#R12
+    - spec:2026-11-01-label-designer-ux#R13
+    - spec:2026-11-01-label-designer-ux#R14
+    - spec:2026-11-01-label-designer-ux#R15
+    - spec:2026-11-01-label-designer-ux#R16
     levels:
       unit:
       - Cups-Dymo-LabelWriter450:tests/test_store.py
@@ -182,7 +156,7 @@ rows:
       a Starred-only filter, star toggle, Open, Duplicate, Re-print, per-label checkboxes,
       select-all and bulk Delete.
     origin:
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R17
+    - spec:2026-11-01-label-designer-ux#R17
     levels:
       api:
       - Cups-Dymo-LabelWriter450:tests/test_ui_assets.py
@@ -214,7 +188,7 @@ rows:
     acceptance: A saved label can be named and renamed in the editor; an unnamed label
       takes its first text line as its name.
     origin:
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R25
+    - spec:2026-11-01-label-designer-ux#R25
     levels:
       unit:
       - Cups-Dymo-LabelWriter450:tests/test_store.py
@@ -232,9 +206,9 @@ rows:
       360px and in dark mode, has a copies stepper and remembers the last stock, font
       and orientation.
     origin:
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R18
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R19
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R20
+    - spec:2026-11-01-label-designer-ux#R18
+    - spec:2026-11-01-label-designer-ux#R19
+    - spec:2026-11-01-label-designer-ux#R20
     levels:
       api:
       - Cups-Dymo-LabelWriter450:tests/test_ui_assets.py
@@ -262,7 +236,7 @@ rows:
     capability: label-ux
     acceptance: 'Only one web UI ships: the legacy web_app/ copy is gone.'
     origin:
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R21
+    - spec:2026-11-01-label-designer-ux#R21
     levels:
       unit:
       - Cups-Dymo-LabelWriter450:tests/test_ui_assets.py
@@ -273,8 +247,8 @@ rows:
     acceptance: The Docker image installs the curated fonts and the SVG rasterizer and
       builds green in CI, and CI runs the test suite on every push.
     origin:
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R22
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R23
+    - spec:2026-11-01-label-designer-ux#R22
+    - spec:2026-11-01-label-designer-ux#R23
     levels:
       int:
       - Cups-Dymo-LabelWriter450:.github/workflows/Tests.yaml
@@ -286,7 +260,7 @@ rows:
     acceptance: Acceptance_Tests.md describes fonts, images, preview, orientation, history,
       stars and general UX scenarios.
     origin:
-    - Cups-Dymo-LabelWriter450:docs/superpowers/implemented/specs/2026-11-01-label-designer-ux-design.md#R24
+    - spec:2026-11-01-label-designer-ux#R24
     levels:
       unit:
       - Cups-Dymo-LabelWriter450:Acceptance_Tests.md
